@@ -31,6 +31,7 @@ javac -nowarn --release 8 -encoding UTF-8 -cp "$CB:build/stubs" -d build/classes
     $(find src/main/java -name '*.java')
 
 # Package classes + resources (plugin.yml, texture.txt, templates, ...)
-jar cf "dist/DynmapReborn-$VERSION.jar" -C build/classes . -C src/main/resources .
+# Manifest: original Dynmap build info (Built-By: jenkins) plus Reborn-Built-By
+jar cfm "dist/DynmapReborn-$VERSION.jar" buildtools/MANIFEST.MF -C build/classes . -C src/main/resources .
 
 echo "Built dist/DynmapReborn-$VERSION.jar"
