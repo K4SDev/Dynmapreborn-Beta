@@ -1,6 +1,6 @@
 name: DynmapReborn
 main: org.dynmap.DynmapPlugin
-version: "1.0.2"
+version: "1.0.3"
 authors: [FrozenCow, mikeprimm, zeeZ]
 softdepend: [Permissions]
 commands:
