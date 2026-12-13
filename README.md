@@ -6,6 +6,14 @@ Dynmap renders a live, Google Maps-style map of your Minecraft world in a web br
 
 The full history of the original Dynmap project up to its 0.21 release is kept in this repository; DynmapReborn changes start after the `0.21` tag.
 
+## Fixes and features
+Compared to the original Dynmap 0.21:
+- **Player skins work again:** faces load from Minotar / mc-heads.net instead of Mojang's shut-down skin server.
+- **Modern 64×64 skins** show correct faces on the map.
+- **Crash slabs** (block 43/44, data 4–15) are drawn on HD maps instead of black.
+- **Furnaces** look right on HD maps: unlit furnace (61) and lit furnace (62, previously drawn as planks).
+- **Builds without Maven** using `build.sh`, as the 2011 Bukkit repositories are gone.
+
 ## Downloads and release notes
 Each version's jar and its changes are on the [Releases page](https://github.com/K4SDev/Dynmapreborn-Beta/releases).
 
