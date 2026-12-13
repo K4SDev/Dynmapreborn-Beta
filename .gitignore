@@ -23,3 +23,5 @@
 
 # Mac filesystem dust
 /.DS_Store
+# CraftBukkit server jar for building (not redistributable)
+/lib
