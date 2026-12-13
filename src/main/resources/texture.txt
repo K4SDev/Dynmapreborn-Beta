@@ -139,6 +139,8 @@ block:id=29,data=11,west=110,east=109,top=4262,bottom=6262,north=6262,south=4262
 block:id=29,data=12,north=110,south=109,top=262,bottom=5262,east=6262,west=4262
 # Sticky piston - extended facing south
 block:id=29,data=13,north=109,south=110,top=5262,bottom=262,east=4262,west=6262
+# Sticky piston - "six-sided" (data 6, 7, 14, 15: no valid facing, game shows the face on all sides)
+block:id=29,data=6,data=7,data=14,data=15,allfaces=106
 # Web
 block:id=30,allfaces=11
 # Dead shrub
@@ -173,6 +175,8 @@ block:id=33,data=11,west=110,east=109,top=4262,bottom=6262,north=6262,south=4262
 block:id=33,data=12,north=110,south=109,top=262,bottom=5262,east=6262,west=4262
 # Piston - extended facing south
 block:id=33,data=13,north=109,south=110,top=5262,bottom=262,east=4262,west=6262
+# Piston - "six-sided" (data 6, 7, 14, 15: no valid facing, game shows the face on all sides)
+block:id=33,data=6,data=7,data=14,data=15,allfaces=107
 # Piston extension- facing down
 block:id=34,data=0,top=107,bottom=107,allsides=5261
 # Piston extension - facing up
