@@ -4,6 +4,7 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.HttpURLConnection;
 import java.net.URL;
 
 import javax.imageio.ImageIO;
@@ -22,7 +23,32 @@ import org.dynmap.utils.FileLockManager;
  */
 public class PlayerFaces {
     private DynmapPlugin plugin;
+    /* DynmapReborn: skin sources, tried in order (player name is appended) */
+    private static final String[] SKIN_URLS = {
+        "https://minotar.net/skin/",
+        "https://mc-heads.net/skin/"
+    };
     private File facesdir;
+
+    /* DynmapReborn: fetch a skin PNG with a timeout and a User-Agent (some services reject Java's default) */
+    private static BufferedImage loadSkin(URL url) throws IOException {
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setConnectTimeout(10000);
+        conn.setReadTimeout(10000);
+        conn.setRequestProperty("User-Agent", "DynmapReborn");
+        try {
+            if(conn.getResponseCode() != HttpURLConnection.HTTP_OK)
+                throw new IOException("HTTP " + conn.getResponseCode());
+            InputStream in = conn.getInputStream();
+            try {
+                return ImageIO.read(in);
+            } finally {
+                in.close();
+            }
+        } finally {
+            conn.disconnect();
+        }
+    }
     private File faces8x8dir;
     private File faces16x16dir;
     private File faces32x32dir;
@@ -35,11 +61,13 @@ public class PlayerFaces {
         }
         public void run() {
             BufferedImage img = null;
-            try {
-                URL url = new URL("http://s3.amazonaws.com/MinecraftSkins/" + playername + ".png");
-                img = ImageIO.read(url);    /* Load skin for player */
-            } catch (IOException iox) {
-                Debug.debug("Error loading skin for '" + playername + "' - " + iox);
+            /* DynmapReborn: Mojang's old skin server (s3.amazonaws.com/MinecraftSkins) is gone - try current skin services in order */
+            for(int s = 0; (img == null) && (s < SKIN_URLS.length); s++) {
+                try {
+                    img = loadSkin(new URL(SKIN_URLS[s] + playername));    /* Load skin for player */
+                } catch (IOException iox) {
+                    Debug.debug("Error loading skin for '" + playername + "' from " + SKIN_URLS[s] + " - " + iox);
+                }
             }
             if(img == null) {
                 try {
@@ -62,7 +90,8 @@ public class PlayerFaces {
             img.getRGB(40, 8, 8, 8, faceaccessory, 0, 8); /* Read face accessory from image */
             /* Apply accessory to face: first element is transparency color so only ones not matching it */
             for(int i = 0; i < 64; i++) {
-                if(faceaccessory[i] != bgcolor[0]) 
+                /* DynmapReborn: also skip fully transparent accessory pixels (modern 64x64 skins) */
+                if((faceaccessory[i] != bgcolor[0]) && ((faceaccessory[i] >>> 24) != 0))
                     face8x8.argb_buf[i] = faceaccessory[i];
                 else if(face8x8.argb_buf[i] == bgcolor[0])
                     face8x8.argb_buf[i] = 0;
