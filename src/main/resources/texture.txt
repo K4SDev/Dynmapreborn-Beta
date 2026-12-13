@@ -450,4 +450,6 @@ block:id=94,top=147,allsides=1,bottom=1,transparency=TRANSPARENT
 # Locked Chest - TODO: get entity data so we can see orientation
 block:id=95,top=25,south=27,north=27,east=26,west=26
 # Trap door
-block:id=96,topbottom=84,allsides=4,transparency=TRANSPARENT
+block:id=96,data=0,data=1,data=2,data=3,data=8,data=9,data=10,data=11,topbottom=84,allsides=4,transparency=TRANSPARENT
+# Trap door - open (standing up: large faces are its sides, game uses trapdoor texture on all faces)
+block:id=96,data=4,data=5,data=6,data=7,data=12,data=13,data=14,data=15,allfaces=84,transparency=TRANSPARENT
