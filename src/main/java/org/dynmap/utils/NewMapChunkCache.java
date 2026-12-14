@@ -567,6 +567,63 @@ public class NewMapChunkCache implements MapChunkCache {
         return tops;
     }
     /**
+     * DynmapReborn: fill in chunks that are already in the snapshot cache, without the server thread.
+     * Uses the same rules as loadChunks() for cached snapshots; the remaining chunks are then loaded
+     * by loadChunks() as before. Returns true if every chunk was in the cache (nothing left to load).
+     */
+    public boolean loadCachedChunks() {
+        if(iterator != null)    /* Already loading - leave it to loadChunks() */
+            return !iterator.hasNext();
+        ArrayList<DynmapChunk> remaining = new ArrayList<DynmapChunk>();
+        for(DynmapChunk chunk : chunks) {
+            ChunkSnapshot ss = MapManager.mapman.sscache.getCachedSnapshot(w.getName(), chunk.x, chunk.z, blockdata, biome, biomeraw, highesty); 
+            if(ss == null) {
+                remaining.add(chunk);
+                continue;
+            }
+            boolean vis = true;
+            if(visible_limits != null) {
+                vis = false;
+                for(VisibilityLimit limit : visible_limits) {
+                    if((chunk.x >= limit.x0) && (chunk.x <= limit.x1) && (chunk.z >= limit.z0) && (chunk.z <= limit.z1)) {
+                        vis = true;
+                        break;
+                    }
+                }
+            }
+            if(vis && (hidden_limits != null)) {
+                for(VisibilityLimit limit : hidden_limits) {
+                    if((chunk.x >= limit.x0) && (chunk.x <= limit.x1) && (chunk.z >= limit.z0) && (chunk.z <= limit.z1)) {
+                        vis = false;
+                        break;
+                    }
+                }
+            }
+            if(!vis) {
+                if(hidestyle == HiddenChunkStyle.FILL_STONE_PLAIN)
+                    ss = STONE;
+                else if(hidestyle == HiddenChunkStyle.FILL_OCEAN)
+                    ss = OCEAN;
+                else
+                    ss = EMPTY;
+            }
+            snaparray[(chunk.x-x_min) + (chunk.z - z_min)*x_dim] = ss;
+        }
+        iterator = remaining.listIterator();
+        if(iterator.hasNext())
+            return false;
+        /* All found - same as the end of loadChunks() */
+        isempty = true;
+        /* Fill missing chunks with empty dummy chunk */
+        for(int i = 0; i < snaparray.length; i++) {
+            if(snaparray[i] == null)
+                snaparray[i] = EMPTY;
+            else if(snaparray[i] != EMPTY)
+                isempty = false;
+        }
+        return true;
+    }
+    /**
      * Test if done loading
      */
     public boolean isDoneLoading() {

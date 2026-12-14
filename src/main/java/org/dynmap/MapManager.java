@@ -835,6 +835,10 @@ public class MapManager {
         if(chunks.size() == 0) {    /* No chunks to get? */
             return c;
         }
+        /* DynmapReborn: use snapshots already in the cache directly - if all are cached, no need to wait for the server thread */
+        if((c instanceof NewMapChunkCache) && ((NewMapChunkCache)c).loadCachedChunks()) {
+            return c;
+        }
 
         final MapChunkCache cc = c;
 

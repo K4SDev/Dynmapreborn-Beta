@@ -59,7 +59,7 @@ public class SnapshotCache {
     /**
      * Invalidate cached snapshot, if in cache
      */
-    public void invalidateSnapshot(Location loc) {
+    public synchronized void invalidateSnapshot(Location loc) {
         String key = getKey(loc);
         CacheRec rec = snapcache.remove(key);
         if(rec != null) {
@@ -71,8 +71,20 @@ public class SnapshotCache {
     /**
      * Look for chunk snapshot in cache
      */
-    public ChunkSnapshot getSnapshot(String w, int chunkx, int chunkz, 
+    public synchronized ChunkSnapshot getSnapshot(String w, int chunkx, int chunkz, 
             boolean blockdata, boolean biome, boolean biomeraw, boolean highesty) {
+        return getSnapshot(w, chunkx, chunkz, blockdata, biome, biomeraw, highesty, true);
+    }
+    /**
+     * DynmapReborn: look for chunk snapshot in cache, from a render thread. Only hits are counted in the
+     * hit rate statistics (a miss is looked up again, and counted, when the chunk is loaded on the server thread).
+     */
+    public synchronized ChunkSnapshot getCachedSnapshot(String w, int chunkx, int chunkz, 
+            boolean blockdata, boolean biome, boolean biomeraw, boolean highesty) {
+        return getSnapshot(w, chunkx, chunkz, blockdata, biome, biomeraw, highesty, false);
+    }
+    private ChunkSnapshot getSnapshot(String w, int chunkx, int chunkz, 
+            boolean blockdata, boolean biome, boolean biomeraw, boolean highesty, boolean countmiss) {
         String key = getKey(w, chunkx, chunkz);
         processRefQueue();
         ChunkSnapshot ss = null;
@@ -92,7 +104,8 @@ public class SnapshotCache {
                 ss = null;
             }
         }
-        cache_attempts++;
+        if((ss != null) || countmiss)
+            cache_attempts++;
         if(ss != null) cache_success++;
 
         return ss;
@@ -100,7 +113,7 @@ public class SnapshotCache {
     /**
      * Add chunk snapshot to cache
      */
-    public void putSnapshot(String w, int chunkx, int chunkz, ChunkSnapshot ss, 
+    public synchronized void putSnapshot(String w, int chunkx, int chunkz, ChunkSnapshot ss, 
             boolean blockdata, boolean biome, boolean biomeraw, boolean highesty) {
         String key = getKey(w, chunkx, chunkz);
         processRefQueue();
@@ -129,7 +142,7 @@ public class SnapshotCache {
     /**
      * Get hit rate (percent)
      */
-    public double getHitRate() {
+    public synchronized double getHitRate() {
         if(cache_attempts > 0) {
             return (100.0*cache_success)/(double)cache_attempts;
         }
@@ -138,7 +151,7 @@ public class SnapshotCache {
     /**
      * Reset cache stats
      */
-    public void resetStats() {
+    public synchronized void resetStats() {
         cache_attempts = cache_success = 0;
     }
 }
