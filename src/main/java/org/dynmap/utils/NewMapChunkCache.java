@@ -3,8 +3,11 @@ package org.dynmap.utils;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.ListIterator;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 import org.bukkit.World;
 import org.bukkit.Chunk;
@@ -509,6 +512,59 @@ public class NewMapChunkCache implements MapChunkCache {
             }
         }
         return cnt;
+    }
+    /* DynmapReborn: highest non-air block Y of each block column, per chunk in snaparray, for fast ray tracing.
+     * Entry is null for an all-air chunk; otherwise int[256] indexed by ((z & 15) << 4) | (x & 15), -1 = all air.
+     * Results are remembered per snapshot, since snapshots are shared between tiles via the snapshot cache. */
+    private static final Map<ChunkSnapshot, int[]> snapcoltops = Collections.synchronizedMap(new WeakHashMap<ChunkSnapshot, int[]>());
+    private static final int[] ALL_SOLID = new int[256];
+    static {
+        for(int i = 0; i < 256; i++)
+            ALL_SOLID[i] = 127;
+    }
+    private int[][] coltops;
+
+    public int[][] getColumnTops() {
+        if(coltops == null) {
+            int[][] ct = new int[snaparray.length][];
+            for(int i = 0; i < snaparray.length; i++)
+                ct[i] = getSnapshotColumnTops(snaparray[i]);
+            coltops = ct;
+        }
+        return coltops;
+    }
+    public int getXMin() { return x_min; }
+    public int getZMin() { return z_min; }
+    public int getXDim() { return x_dim; }
+
+    private static int[] getSnapshotColumnTops(ChunkSnapshot ss) {
+        if(ss == EMPTY)
+            return null;
+        if(ss == null)
+            return ALL_SOLID;   /* Unknown - never skip */
+        int[] v = snapcoltops.get(ss);
+        if(v != null)
+            return v;
+        int[] tops = new int[256];
+        boolean anyblock = false;
+        for(int z = 0; z < 16; z++) {
+            for(int x = 0; x < 16; x++) {
+                int top = -1;
+                for(int y = 127; y >= 0; y--) {
+                    if(ss.getBlockTypeId(x, y, z) != 0) {
+                        top = y;
+                        break;
+                    }
+                }
+                tops[(z << 4) | x] = top;
+                if(top >= 0) anyblock = true;
+            }
+        }
+        if(!anyblock)
+            tops = null;
+        if(tops != null)
+            snapcoltops.put(ss, tops);
+        return tops;
     }
     /**
      * Test if done loading

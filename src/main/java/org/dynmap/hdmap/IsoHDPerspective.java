@@ -32,6 +32,7 @@ import org.dynmap.utils.DynmapBufferedImage;
 import org.dynmap.utils.FileLockManager;
 import org.dynmap.utils.MapChunkCache;
 import org.dynmap.utils.MapIterator;
+import org.dynmap.utils.NewMapChunkCache;
 import org.dynmap.utils.Matrix3D;
 import org.dynmap.utils.Vector3D;
 import org.json.simple.JSONObject;
@@ -128,6 +129,9 @@ public class IsoHDPerspective implements HDPerspective {
         boolean skiptoair;
         int skylevel = -1;
         int emitlevel = -1;
+        /* DynmapReborn: highest non-air Y per block column, per chunk of the cache (null = not available) */
+        int[][] coltops;
+        int cx_min, cz_min, cx_dim;
 
         public OurPerspectiveState(MapIterator mi, boolean isnether) {
             mapiter = mi;
@@ -516,6 +520,11 @@ public class IsoHDPerspective implements HDPerspective {
             /* Initialize raytrace state variables */
             raytrace_init();
 
+            /* DynmapReborn: use the fast version when block column heights are available */
+            if(coltops != null) {
+                raytrace_fast(mapiter, shaderstate, shaderdone);
+                return;
+            }
             mapiter.initialize(x, y, z);
             
             for (; n > 0; --n) {
@@ -548,6 +557,88 @@ public class IsoHDPerspective implements HDPerspective {
                     laststep = stepz;
                     mapiter.stepPosition(laststep);
                 }
+            }
+        }
+        /**
+         * DynmapReborn: same ray trace as raytrace(), but blocks that are certainly air (above the highest
+         * non-air block of their column) are stepped over without being read, as long as nothing has been hit yet.
+         * Visiting air before the first hit only records the block type, which is done here too, so the
+         * result is identical; the stepping arithmetic is exactly the same as in raytrace().
+         */
+        private void raytrace_fast(MapIterator mapiter, HDShaderState[] shaderstate, boolean[] shaderdone) {
+            boolean itersync = false;   /* Is mapiter at (x,y,z)? */
+            boolean haveprev = false;   /* Have we stepped (px,py,pz is position before last step)? */
+            int px = 0, py = 0, pz = 0;
+            
+            for (; n > 0; --n) {
+                boolean skip = false;
+                if(!nonairhit) {
+                    int idx = ((x >> 4) - cx_min) + (((z >> 4) - cz_min) * cx_dim);
+                    int top = -1;   /* Outside cache = empty chunk (air) */
+                    if((idx >= 0) && (idx < coltops.length)) {
+                        int[] ct = coltops[idx];
+                        if(ct != null)
+                            top = ct[((z & 15) << 4) | (x & 15)];
+                    }
+                    skip = (y > top);
+                }
+                if(skip) {  /* Same as visit_block() on air with no hit yet */
+                    lastblocktypeid = blocktypeid;
+                    blocktypeid = 0;
+                    skiptoair = false;
+                    itersync = false;
+                }
+                else {
+                    if(!itersync) {
+                        syncIterator(mapiter, haveprev, px, py, pz);
+                        itersync = true;
+                    }
+                    if(visit_block(mapiter, shaderstate, shaderdone)) {
+                        return;
+                    }
+                }
+                px = x; py = y; pz = z;
+                haveprev = true;
+                /* If X step is next best */
+                if((t_next_x <= t_next_y) && (t_next_x <= t_next_z)) {
+                    x += x_inc;
+                    t = t_next_x;
+                    t_next_x += dt_dx;
+                    laststep = stepx;
+                    if(itersync) mapiter.stepPosition(laststep);
+                }
+                /* If Y step is next best */
+                else if((t_next_y <= t_next_x) && (t_next_y <= t_next_z)) {
+                    y += y_inc;
+                    t = t_next_y;
+                    t_next_y += dt_dy;
+                    laststep = stepy;
+                    if(itersync) mapiter.stepPosition(laststep);
+                    /* If outside 0-127 range */
+                    if((y & (~0x7F)) != 0) {
+                        if(!itersync) syncIterator(mapiter, haveprev, px, py, pz);
+                        return;
+                    }
+                }
+                /* Else, Z step is next best */
+                else {
+                    z += z_inc;
+                    t = t_next_z;
+                    t_next_z += dt_dz;
+                    laststep = stepz;
+                    if(itersync) mapiter.stepPosition(laststep);
+                }
+            }
+            if(!itersync) syncIterator(mapiter, haveprev, px, py, pz);
+        }
+        /* DynmapReborn: put map iterator at (x,y,z), in the same state the step-by-step trace would leave it */
+        private final void syncIterator(MapIterator mapiter, boolean haveprev, int px, int py, int pz) {
+            if(haveprev) {
+                mapiter.initialize(px, py, pz);
+                mapiter.stepPosition(laststep);
+            }
+            else {
+                mapiter.initialize(x, y, z);
             }
         }
         
@@ -983,6 +1074,14 @@ public class IsoHDPerspective implements HDPerspective {
         
         /* Create perspective state object */
         OurPerspectiveState ps = new OurPerspectiveState(mapiter, isnether);        
+        /* DynmapReborn: per-chunk height info for skipping empty air in ray traces */
+        if(cache instanceof NewMapChunkCache) {
+            NewMapChunkCache ncc = (NewMapChunkCache) cache;
+            ps.coltops = ncc.getColumnTops();
+            ps.cx_min = ncc.getXMin();
+            ps.cz_min = ncc.getZMin();
+            ps.cx_dim = ncc.getXDim();
+        }
         
         ps.top = new Vector3D();
         ps.bottom = new Vector3D();
