@@ -63,6 +63,7 @@ import org.dynmap.permissions.BukkitPermissions;
 import org.dynmap.permissions.NijikokunPermissions;
 import org.dynmap.permissions.OpPermissions;
 import org.dynmap.permissions.PermissionProvider;
+import org.dynmap.utils.FileLockManager;
 import org.dynmap.web.HttpServer;
 import org.dynmap.web.handlers.ClientConfigurationHandler;
 import org.dynmap.web.handlers.FilesystemHandler;
@@ -239,6 +240,8 @@ public class DynmapPlugin extends JavaPlugin {
         loadTemplates();
 
         Log.verbose = configuration.getBoolean("verbose", true);
+        /* DynmapReborn: smaller lossless PNG tiles (optional setting - default on) */
+        FileLockManager.optimizePNG = configuration.getBoolean("optimize-png", true);
         deftemplatesuffix = configuration.getString("deftemplatesuffix", "");
         
         loadDebuggers();

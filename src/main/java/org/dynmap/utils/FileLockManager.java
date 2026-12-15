@@ -146,10 +146,17 @@ public class FileLockManager {
     /**
      * Wrapper for IOImage.write - implements retries for busy files
      */
+    /* DynmapReborn: write PNG images with the smaller lossless encoder (configuration 'optimize-png') */
+    public static boolean optimizePNG = true;
+
     public static void imageIOWrite(BufferedImage img, ImageFormat fmt, File fname) throws IOException {
         int retrycnt = 0;
         boolean done = false;
-        byte[] rslt;
+        byte[] rslt = null;
+        /* DynmapReborn: smaller PNG files, same pixels (falls back to ImageIO if image can't be handled) */
+        if(optimizePNG && fmt.getFileExt().equals("png"))
+            rslt = PngEncoder.encode(img);
+        if(rslt == null)
         synchronized(baos_lock) {
             baos.reset();
             ImageIO.setUseCache(false); /* Don't use file cache - too small to be worth it */

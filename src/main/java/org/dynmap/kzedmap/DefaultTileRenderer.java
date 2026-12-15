@@ -373,6 +373,16 @@ public class DefaultTileRenderer implements MapTileRenderer {
         }
 
         boolean zIm_allocated = false;
+        /* DynmapReborn: tiles may be saved as palette or RGB-only PNGs (smaller files) - setRGB() on such an
+         * image would change colours, so work on a full ARGB copy (same pixels as Java's own RGBA PNGs load as) */
+        if ((zIm != null) && (zIm.getType() != BufferedImage.TYPE_4BYTE_ABGR) && (zIm.getType() != BufferedImage.TYPE_INT_ARGB)) {
+            int w = zIm.getWidth(), h = zIm.getHeight();
+            kzIm = DynmapBufferedImage.allocateBufferedImage(w, h);
+            zIm.getRGB(0, 0, w, h, kzIm.argb_buf, 0, w);
+            zIm.flush();
+            zIm = kzIm.buf_img;
+            zIm_allocated = true;
+        }
         if (zIm == null) {
             /* create new one */
             kzIm = DynmapBufferedImage.allocateBufferedImage(KzedMap.tileWidth, KzedMap.tileHeight);
