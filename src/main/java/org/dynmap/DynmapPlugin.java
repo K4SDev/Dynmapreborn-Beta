@@ -206,7 +206,7 @@ public class DynmapPlugin extends JavaPlugin {
         if (permissions == null)
             permissions = BukkitPermissions.create("dynmap");
         if (permissions == null)
-            permissions = new OpPermissions(new String[] { "fullrender", "cancelrender", "radiusrender", "resetstats", "reload" });
+            permissions = new OpPermissions(new String[] { "fullrender", "cancelrender", "radiusrender", "resetstats", "reload", "optimizetiles" });
 
         dataDirectory = this.getDataFolder();
         /* Load block models */
@@ -326,6 +326,7 @@ public class DynmapPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        TileOptimizer.stopAll();    /* DynmapReborn */
         if (componentManager != null) {
             int componentCount = componentManager.components.size();
             for(Component component : componentManager.components) {
@@ -626,7 +627,8 @@ public class DynmapPlugin extends JavaPlugin {
         "radiusrender",
         "reload",
         "stats",
-        "resetstats" }));
+        "resetstats",
+        "optimizetiles" }));
 
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String commandLabel, String[] args) {
@@ -752,6 +754,9 @@ public class DynmapPlugin extends JavaPlugin {
                     mapManager.resetStats(sender, null);
                 else
                     mapManager.resetStats(sender, args[1]);
+            } else if (c.equals("optimizetiles") && checkPlayerPermission(sender, "optimizetiles")) {
+                /* DynmapReborn: re-compress existing tiles (same pixels, smaller files) */
+                TileOptimizer.command(sender, args, tilesDirectory);
             }
             return true;
         }

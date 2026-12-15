@@ -23,6 +23,9 @@ commands:
            /<command> stats world - Show render statistics for maps on world 'world'.
            /<command> resetstats - Reset render statistics.
            /<command> resetstats world - Reset render statistics for maps on world 'world'.
+           /<command> optimizetiles - Re-compress existing map tiles to smaller files (same pixels, no re-render).
+           /<command> optimizetiles ## - Same, using ## threads.
+           /<command> optimizetiles stop - Stop re-compressing tiles.
 permissions:
   dynmap.*:
     description: Gives access to all dynmap functions
@@ -39,6 +42,7 @@ permissions:
       dynmap.reload: true
       dynmap.stats: true
       dynmap.resetstats: true
+      dynmap.optimizetiles: true
   dynmap.render:
     description: Allows /dynmap render command
     default: true
@@ -71,4 +75,7 @@ permissions:
     default: true
   dynmap.resetstats:
     description: Allows /dynmap resetstats or /dynmap resetstats <world>
+    default: op
+  dynmap.optimizetiles:
+    description: Allows /dynmap optimizetiles (re-compress existing map tiles)
     default: op
