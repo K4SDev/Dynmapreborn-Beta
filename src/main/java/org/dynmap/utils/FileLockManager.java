@@ -195,6 +195,7 @@ public class FileLockManager {
             try {
                 f = new RandomAccessFile(fname, "rw");
                 f.write(rslt);
+                f.setLength(rslt.length);   /* DynmapReborn: cut off leftover bytes when the new file is smaller */
                 done = true;
             } catch (IOException fnfx) {
                 if(retrycnt < MAX_WRITE_RETRIES) {
