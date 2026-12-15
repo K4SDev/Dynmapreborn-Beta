@@ -15,6 +15,7 @@ Compared to the original Dynmap 0.21:
 - **Trapdoors** show their real shape on HD maps: full-size and flat when closed, standing upright against the correct side when open.
 - **Six-sided pistons** (normal and sticky, data 6/7/14/15) are drawn with the piston face on every side, as in game.
 - **Faster HD map rendering** (about 30% in testing), with pixel-identical results.
+- **Smaller map files**: tiles are saved about 12–17% smaller with identical pixels, and `/dynmap optimizetiles` shrinks existing tiles without re-rendering.
 - **Builds without Maven** using `build.sh`, as the 2011 Bukkit repositories are gone.
 
 ## Downloads and release notes
