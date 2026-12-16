@@ -1,3 +1,5 @@
+![DynmapReborn: Dynmap for Minecraft Beta 1.7.3, CraftBukkit 1060 and Project Poseidon](docs/banner.png)
+
 # DynmapReborn
 
 A maintained fork of [Dynmap](https://github.com/webbukkit/dynmap) 0.21 for **CraftBukkit 1060 (Minecraft Beta 1.7.3)** and **Project Poseidon**.
