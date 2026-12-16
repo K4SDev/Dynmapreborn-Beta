@@ -316,7 +316,13 @@ public class NewMapChunkCache implements MapChunkCache {
             try {
                 Class c = Class.forName("org.bukkit.craftbukkit.CraftWorld");
                 poppreservedchunk = c.getDeclaredMethod("popPreservedChunk", new Class[] { int.class, int.class });
-                /* getEmptyChunkSnapshot(int x, int z, boolean includeBiome, boolean includeBiomeTempRain) */
+            } catch (ClassNotFoundException cnfx) {
+            } catch (NoSuchMethodException nsmx) {
+            }
+            /* getEmptyChunkSnapshot(int x, int z, boolean includeBiome, boolean includeBiomeTempRain)
+             * DynmapReborn: looked up on its own - Project Poseidon has no popPreservedChunk, which used to stop this lookup */
+            try {
+                Class c = Class.forName("org.bukkit.craftbukkit.CraftWorld");
                 getemptysnapshot = c.getDeclaredMethod("getEmptyChunkSnapshot", new Class[] { int.class, int.class,
                     boolean.class, boolean.class });
             } catch (ClassNotFoundException cnfx) {
