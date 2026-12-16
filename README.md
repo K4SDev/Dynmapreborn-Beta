@@ -1,6 +1,6 @@
 # DynmapReborn
 
-A maintained fork of [Dynmap](https://github.com/webbukkit/dynmap) 0.21 for **CraftBukkit 1060 (Minecraft Beta 1.7.3)**.
+A maintained fork of [Dynmap](https://github.com/webbukkit/dynmap) 0.21 for **CraftBukkit 1060 (Minecraft Beta 1.7.3)** and **Project Poseidon**.
 
 Dynmap renders a live, Google Maps-style map of your Minecraft world in a web browser. DynmapReborn keeps the original 0.21 plugin and fixes bugs that affect Beta 1.7.3 servers today, without changing existing features.
 
@@ -16,13 +16,14 @@ Compared to the original Dynmap 0.21:
 - **Six-sided pistons** (normal and sticky, data 6/7/14/15) are drawn with the piston face on every side, as in game.
 - **Faster HD map rendering** (about 30% in testing), with pixel-identical results.
 - **Smaller map files**: tiles are saved about 12–17% smaller with identical pixels, and `/dynmap optimizetiles` shrinks existing tiles without re-rendering.
+- **Works on Project Poseidon** as well as CraftBukkit 1060: rendering, live map updates, web chat and every command, tested with pixel-identical results on both.
 - **Builds without Maven** using `build.sh`, as the 2011 Bukkit repositories are gone.
 
 ## Downloads and release notes
 Each version's jar and its changes are on the [Releases page](https://github.com/K4SDev/Dynmapreborn-Beta/releases).
 
 ## Requirements
-- CraftBukkit 1060 (Beta 1.7.3)
+- CraftBukkit 1060 (Beta 1.7.3) or Project Poseidon
 - Java 8 or newer on the server
 
 ## Installing
